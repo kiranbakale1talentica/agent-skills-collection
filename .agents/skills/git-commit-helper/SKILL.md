@@ -42,8 +42,12 @@ Decide which file(s) hold the primary change and what behaviour it changes for a
 | `ci` | changes CI/CD pipeline config (`.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, etc.) |
 | `chore` | maintenance with no production code change: dependency bumps, tooling, `.gitignore`, build config |
 
-When more than one type seems to fit, use the first match in this order:
-`fix` > `feat` > `perf` > `refactor` > `test` > `docs` > `ci` > `chore`.
+Decide the type in this order:
+
+1. Take the type of the primary change only. Unrelated secondary changes never set the type.
+2. If a rule in **Gotchas** below covers the primary change, use it.
+3. Only if the primary change still fits more than one row, use the first match in this order:
+   `fix` > `feat` > `perf` > `refactor` > `test` > `docs` > `ci` > `chore`.
 
 Only these eight types are allowed. Never output `style`, `build`, `update`, or any other type.
 
@@ -75,8 +79,9 @@ Otherwise, omit it and write `(none)`.
 Body rules:
 
 - Explain **what** and **why**, not a line-by-line list of edits.
+- State only what the diff shows. Do not invent a reason or a link to other files you did not read. If the reason is unknown, describe the effect instead.
 - Use short `-` bullet points or 1 to 3 short sentences.
-- Wrap lines at 72 characters.
+- Wrap lines at 72 characters. Indent a wrapped bullet's continuation line by 2 spaces.
 - Use imperative mood for bullets too.
 
 ### 6. Validate before output
@@ -93,7 +98,9 @@ Check every item. If one fails, fix the message and check again.
 
 ## Output format
 
-Output exactly this structure and nothing else (no preamble, no closing notes). One exception: if the staged changes mix clearly unrelated work, write the message for the primary change, then add one line after the block suggesting the user split the commit.
+Output exactly this structure inside one fenced code block, and nothing else (no preamble, no closing notes). One exception: if the staged changes mix clearly unrelated work, write the message for the primary change, then add this line after the block, filling in the other change:
+
+`Note: staged changes also include <other change>; consider committing it separately.`
 
 ```
 TYPE: <detected_type>
@@ -114,6 +121,7 @@ Do not run `git commit` yourself unless the user explicitly asks you to.
 - **A dependency bump in `package.json`, `requirements.txt`, `go.mod`, etc. is `chore`**, unless it was made to fix a specific bug (then `fix`).
 - **Editing a workflow file under `.github/workflows/` is `ci`**, even if it looks like a build tweak.
 - **Changing only code comments or docstrings is `docs`**, not `refactor`.
+- **Agent instruction files (`SKILL.md`, prompts, rules files) are product, not docs**. Adding a new skill is `feat`. Correcting a wrong instruction is `fix`. Only edits to READMEs or guides *about* them are `docs`.
 - **Renaming or moving code with no behaviour change is `refactor`**, even if many files change.
 - **A faster algorithm that also changes output is `fix` or `feat`**, not `perf`. `perf` means same results, less time or memory.
 - **`git diff --staged` shows nothing for files that were only edited, not added**. Do not fall back to `git diff` silently; tell the user to stage first.
